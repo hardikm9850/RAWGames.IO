@@ -25,8 +25,14 @@ struct GamesListView: View {
     
     private var errorBinding: Binding<Bool> {
         Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
+            get: {
+                viewModel.errorMessage != nil
+            },
+            set: {
+                if !$0 {
+                    viewModel.errorMessage = nil
+                }
+            }
         )
     }
     
@@ -34,6 +40,25 @@ struct GamesListView: View {
         NavigationStack {
             contentView
                 .navigationTitle("Games")
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            Picker(
+                                "Sort by",
+                                selection: Binding(
+                                    get: { viewModel.sortOption },
+                                    set: { viewModel.setSort(option: $0) }
+                                )
+                            ) {
+                                ForEach(SortOption.allCases) { option in
+                                    Text(option.title).tag(option)
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "arrow.up.arrow.down")
+                        }
+                    }
+                }
                 .navigationDestination(item: $viewModel.route) { route in
                     DetailScreen(gameId: route.id)
                 }

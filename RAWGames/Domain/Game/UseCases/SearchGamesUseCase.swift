@@ -16,11 +16,12 @@ struct SearchGamesUseCase: Sendable {
         self.repository = repository
     }
 
-    func execute(query: String) async throws -> [Game] {
+    func execute(query: String, sort: SortOption) async throws -> [Game] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count >= 2 else {
             throw UseCaseError.queryTooShort
         }
-        return try await repository.searchGames(query: trimmed)
+        let games = try await repository.searchGames(query: trimmed)
+        return games.sorted(by: sort)
     }
 }

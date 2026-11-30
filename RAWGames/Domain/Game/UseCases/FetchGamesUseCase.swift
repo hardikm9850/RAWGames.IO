@@ -7,6 +7,7 @@
 
 
 
+internal import Foundation
 struct FetchGamesUseCase: Sendable {
 
     private let repository: GamesRepository
@@ -15,12 +16,9 @@ struct FetchGamesUseCase: Sendable {
         self.repository = repository
     }
 
-    func execute(page: Int = 1) async throws -> [Game] {
-        let games = try await repository.fetchGames(page: page)
-
-        return games
-            .filter { !$0.name.isEmpty }
-            .sorted { $0.rating > $1.rating }
+    func execute(page: Int = 1, sort: SortOption) async throws -> [Game] {
+        let games = try await repository.fetchGames(page: page).filter { !$0.name.isEmpty }
+        return games.sorted(by: sort)
     }
 }
 

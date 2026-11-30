@@ -28,6 +28,10 @@ final class GamesListViewModel {
     private let updateFavouriteGameUseCase: UpdateFavouriteGameUseCase
     private let fetchFavouritesUseCase: FetchFavouritesUseCase
     private let clearCachedGamesUseCase: ClearCachedGamesUseCase
+    private static let sortKey = "sortOption"
+    
+    var sortOption: SortOption = .ratings
+    
     
     init(fetchGamesUseCase: FetchGamesUseCase,
          searchGamesUseCase: SearchGamesUseCase,
@@ -41,16 +45,25 @@ final class GamesListViewModel {
         self.updateFavouriteGameUseCase = updateFavouriteGameUseCase
         self.fetchFavouritesUseCase = fetchFavouritesUseCase
         self.clearCachedGamesUseCase = clearCachedGamesUseCase
+        let saved = UserDefaults.standard.string(forKey: sortKey)
+        if let saved = saved, let option = SortOption(rawValue: saved) {
+            sortOption = option
+        } else {
+            sortOption = .ratings
+        }
     }
     
     func loadGames() async {
         guard !isLoading else { return }
-        
+
         isLoading = true
         errorMessage = nil
-        
+        defer {
+            isLoading = false
+        }
+
         do {
-            async let games = fetchGamesUseCase.execute()
+            async let games = fetchGamesUseCase.execute(sort: sortOption)
             async let favourites = fetchFavouritesUseCase.execute()
             
             let (fetchedGames, fetchedFavourites) = try await (games, favourites)
@@ -66,13 +79,13 @@ final class GamesListViewModel {
                 return updatedGame
             }
             hasLoadedInitialGames = true
-        } catch {
+        }
+        catch {
             errorMessage = error.localizedDescription
             
-            print("error occurred while retrieving games \(errorMessage)")
+            print("error occurred while retrieving games \(errorMessage ?? "no error")")
         }
         
-        isLoading = false
     }
     
     func search() async {
@@ -81,7 +94,7 @@ final class GamesListViewModel {
         isLoading = true
         
         do {
-            games = try await searchGamesUseCase.execute(query: searchQuery)
+            games = try await searchGamesUseCase.execute(query: searchQuery, sort: sortOption)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -131,5 +144,12 @@ final class GamesListViewModel {
     func onGameClicked(_ game: Game) {
         print("viewmodel updates the state")
         route = .detail(game.id)
+    }
+    
+    func setSort(option: SortOption) {
+        guard option != sortOption else { return }
+        sortOption = option
+        UserDefaults.standard.set(option.rawValue, forKey: sortKey)
+        games = games.sorted(by: option)
     }
 }
