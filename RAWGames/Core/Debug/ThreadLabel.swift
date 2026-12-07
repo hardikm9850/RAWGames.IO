@@ -1,5 +1,5 @@
 import Foundation
 
-nonisolated func threadLabel() -> String {
+nonisolated public func threadLabel() -> String {
     Thread.isMainThread ? "main" : "background"
 }
