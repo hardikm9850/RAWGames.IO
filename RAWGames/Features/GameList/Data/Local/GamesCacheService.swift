@@ -43,7 +43,7 @@ actor GamesCacheService { // actor is a swift task
     
     
     func saveGames(_ games: [Game]) async throws {
-        try await context.perform {
+        try await context.perform { // runs its block on the Core Data context's private serial queue, not on the main thread.
             
             let deleteRequest = NSFetchRequest<NSFetchRequestResult>(entityName: "CachedGame")
             let batchDelete = NSBatchDeleteRequest(fetchRequest: deleteRequest)
@@ -97,8 +97,10 @@ actor GamesCacheService { // actor is a swift task
     
     func fetchCachedGames() async throws -> [Game]? {
         
+        
         try await context.perform {
-            
+        
+            print("step 3:", threadLabel())
             let request = CachedGame.fetchRequest()
             
             let cutoff = Date().addingTimeInterval(-self.cacheMaxAge)

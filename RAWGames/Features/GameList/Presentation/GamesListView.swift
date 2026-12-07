@@ -41,6 +41,16 @@ struct GamesListView: View {
             contentView
                 .navigationTitle("Games")
                 .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Timing") {
+                            Task { await viewModel.timingExperiment() }
+                        }
+                    }
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Group") {
+                            Task { await viewModel.taskGroupExperiment() }
+                        }
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             Picker(

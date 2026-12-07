@@ -7,8 +7,11 @@
 
 import SwiftUI
 
-@MainActor
+// makes every property and method of DependencyContainer run on the main thread.
+// The compiler enforces this, so you can't touch the container from a background thread by accident.
+// Calling them from another actor or a background Task needs await. Swift then hops to the main thread for you.
 @Observable
+//@MainActor
 public final class DependencyContainer {
     
     static let shared = DependencyContainer()
@@ -43,7 +46,10 @@ public final class DependencyContainer {
     let favouritesViewModel: FavouritesViewModel
     let notesViewModel: NotesViewModel
     
+    
     private init() {
+        print("Container")
+        
         coreDataStack = CoreDataStack.shared
         httpClient = HTTPClient()
         gamesApiService = GamesAPIService(client: httpClient)
