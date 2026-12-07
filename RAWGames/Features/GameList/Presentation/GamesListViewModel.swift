@@ -29,6 +29,7 @@ final class GamesListViewModel {
     private let fetchFavouritesUseCase: FetchFavouritesUseCase
     private let clearCachedGamesUseCase: ClearCachedGamesUseCase
     private static let sortKey = "sortOption"
+    private var searchTask: Task<Void, Never>?
     
     var sortOption: SortOption = .ratings
     
@@ -93,18 +94,53 @@ final class GamesListViewModel {
         
     }
     
+    func searchQueryChanged() {
+        let previous = searchTask
+        previous?.cancel()
+
+        let trimmed = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty || trimmed.count >= 2 else {
+            searchTask = nil
+            return
+        }
+
+        searchTask = Task {
+            await previous?.value
+            guard !Task.isCancelled else { return }
+
+            if trimmed.isEmpty {
+                await loadGames()
+                return
+            }
+
+            do {
+                try await Task.sleep(for: .milliseconds(300))
+                await search()
+            } catch {}
+        }
+        
+        
+    }
+
     func search() async {
+        print("search fired:", searchQuery)
         errorMessage = nil
         isSearching = true
         isLoading = true
-        
+        defer {
+            isLoading = false
+            isSearching = false
+        }
+
         do {
-            games = try await searchGamesUseCase.execute(query: searchQuery, sort: sortOption)
+            let results = try await searchGamesUseCase.execute(query: searchQuery, sort: sortOption)
+            try Task.checkCancellation()
+            games = results
+        } catch is CancellationError {
+        } catch let error as URLError where error.code == .cancelled {
         } catch {
             errorMessage = error.localizedDescription
         }
-        isLoading = false
-        isSearching = false
     }
     
     func refresh() async {
@@ -208,5 +244,19 @@ final class GamesListViewModel {
             }
         }
         print("group:", groupTime, "order:", completionOrder)
+    }
+
+    func cancellationExperiment() async {
+        let task = Task {
+            print("task: started")
+            try? await Task.sleep(for: .seconds(5))
+            print("task: finished")
+        }
+        print("going to sleep")
+        try? await Task.sleep(for: .seconds(1))
+        print("main: cancelling")
+        task.cancel()
+        await task.value
+        print("main: done, task.isCancelled =", task.isCancelled)
     }
 }

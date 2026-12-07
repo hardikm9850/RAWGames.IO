@@ -51,6 +51,11 @@ struct GamesListView: View {
                             Task { await viewModel.taskGroupExperiment() }
                         }
                     }
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Cancel") {
+                            Task { await viewModel.cancellationExperiment() }
+                        }
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             Picker(
@@ -75,12 +80,9 @@ struct GamesListView: View {
                 .onSubmit(of: .search) {
                     Task { await viewModel.search() }
                 }
-                .onChange(of: viewModel.searchQuery) { _, newValue in
-                    Task {
-                        if newValue.isEmpty {
-                            await viewModel.loadGames()
-                        }
-                    }
+                .searchable(text: $viewModel.searchQuery)
+                .onChange(of: viewModel.searchQuery) {
+                    viewModel.searchQueryChanged()
                 }
         }
         .task {
