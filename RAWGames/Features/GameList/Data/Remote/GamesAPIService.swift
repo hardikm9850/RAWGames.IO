@@ -16,6 +16,11 @@ struct GamesAPIService: Sendable {
     }
 
     func fetchGames(page: Int = 1) async throws -> [Game] {
+        #if DEBUG
+        if MockAPI.isEnabled {
+            return SampleData.games.map { $0.toDomain() }
+        }
+        #endif
         guard let url = GameRoute.games(page: page).url else {
             throw NetworkError.invalidURL
         }
@@ -31,6 +36,11 @@ struct GamesAPIService: Sendable {
     }
 
     func fetchDetail(id: Int) async throws -> GameDetail {
+        #if DEBUG
+        if MockAPI.isEnabled {
+            return GameDetail(from: SampleData.detail(id: id))
+        }
+        #endif
         guard let url = GameRoute.gameDetail(id: id).url else {
             throw NetworkError.invalidURL
         }
@@ -43,6 +53,11 @@ struct GamesAPIService: Sendable {
     }
 
     func searchGames(query: String) async throws -> [Game] {
+        #if DEBUG
+        if MockAPI.isEnabled {
+            return SampleData.search(query: query).map { $0.toDomain() }
+        }
+        #endif
         guard let url = GameRoute.searchGames(query: query).url else {
             throw NetworkError.invalidURL
         }
