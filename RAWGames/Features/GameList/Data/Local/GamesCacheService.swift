@@ -100,7 +100,6 @@ actor GamesCacheService { // actor is a swift task
         
         try await context.perform {
         
-            print("step 3:", threadLabel())
             let request = CachedGame.fetchRequest()
             
             let cutoff = Date().addingTimeInterval(-self.cacheMaxAge)

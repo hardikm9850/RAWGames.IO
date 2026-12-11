@@ -71,7 +71,6 @@ final class GamesListViewModel {
             async let favourites = fetchFavouritesUseCase.execute()
             
             let (fetchedGames, fetchedFavourites) = try await (games, favourites)
-            print("step 1:", threadLabel())
             
             self.favouriteIDs = Set(
                 fetchedFavourites.map { fav in
@@ -123,7 +122,6 @@ final class GamesListViewModel {
     }
 
     func search() async {
-        print("search fired:", searchQuery)
         errorMessage = nil
         isSearching = true
         isLoading = true
@@ -192,71 +190,5 @@ final class GamesListViewModel {
         sortOption = option
         UserDefaults.standard.set(option.rawValue, forKey: Self.sortKey)
         games = games.sorted(by: option)
-    }
-
-    private func slowCall(_ name: String) async -> String {
-        try? await Task.sleep(for: .seconds(1))
-        return name
-    }
-
-    func timingExperiment() async {
-        let clock = ContinuousClock()
-
-        let sequential = await clock.measure {
-            _ = await slowCall("A")
-            _ = await slowCall("B")
-        }
-        print("sequential:", sequential)
-
-        let concurrent = await clock.measure {
-            async let a = slowCall("A")
-            async let b = slowCall("B")
-            _ = await (a, b)
-        }
-        print("concurrent:", concurrent)
-    }
-
-    private func delayedCall(id: Int) async -> Int {
-        try? await Task.sleep(for: .milliseconds((6 - id) * 300))
-        return id
-    }
-
-    func taskGroupExperiment() async {
-        let ids = [1, 2, 3, 4, 5]
-        let clock = ContinuousClock()
-
-        let sequentialTime = await clock.measure {
-            for id in ids {
-                _ = await delayedCall(id: id)
-            }
-        }
-        print("sequential:", sequentialTime)
-
-        var completionOrder: [Int] = []
-        let groupTime = await clock.measure {
-            await withTaskGroup(of: Int.self) { group in
-                for id in ids {
-                    group.addTask { await self.delayedCall(id: id) }
-                }
-                for await id in group {
-                    completionOrder.append(id)
-                }
-            }
-        }
-        print("group:", groupTime, "order:", completionOrder)
-    }
-
-    func cancellationExperiment() async {
-        let task = Task {
-            print("task: started")
-            try? await Task.sleep(for: .seconds(5))
-            print("task: finished")
-        }
-        print("going to sleep")
-        try? await Task.sleep(for: .seconds(1))
-        print("main: cancelling")
-        task.cancel()
-        await task.value
-        print("main: done, task.isCancelled =", task.isCancelled)
     }
 }

@@ -14,7 +14,7 @@ import Foundation
 //
 // Being an actor means only one fetch/write can execute at a time.
 // No two Tasks can race to simultaneously write stale data over fresh data.
-
+// GamesRepositoryImpl is an actor. It has its own isolation and doesn't run on the main thread.
 actor GamesRepositoryImpl: GamesRepository {
     
     private let cacheService: GamesCacheService // local
@@ -30,7 +30,7 @@ actor GamesRepositoryImpl: GamesRepository {
     // MARK: - GamesRepository
     
     func fetchGames(page: Int = 1) async throws -> [Game] {
-        
+
         let cached = try await cacheService.fetchCachedGames()
         
         if let cached {
