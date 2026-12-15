@@ -32,7 +32,7 @@ struct FavouritesView: View {
         List {
             ForEach(viewModel.favourites) { game in
                 GameRowView(game: game,
-                            isFavourite: viewModel.favouriteIDs.contains(game.id),
+                            isFavourite: viewModel.isFavourite(game.id),
                             onToggleFavourite: {
                     Task {
                         await viewModel.toggleFavourite(game)

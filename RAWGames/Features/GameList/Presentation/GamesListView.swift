@@ -84,6 +84,7 @@ struct GamesListView: View {
     private var gamesList: some View {
         List(viewModel.games) { game in
             GameHeroCard(
+                
                 game: game,
                 onToggleFavourite: {
                     Task { await viewModel.toggleFavourite(game) }
@@ -91,7 +92,8 @@ struct GamesListView: View {
                 onGameClicked: {
                     print("viewmodel notified ")
                     viewModel.onGameClicked(game)
-                }
+                },
+                isFavourite: viewModel.isFavourite(id: game.id)
             )
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
@@ -111,6 +113,7 @@ struct GameHeroCard: View {
     let game: Game
     let onToggleFavourite: () -> Void
     let onGameClicked: () -> Void
+    let isFavourite: Bool
     
     private var gameInfo: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -134,9 +137,9 @@ struct GameHeroCard: View {
         Button {
             onToggleFavourite()
         } label: {
-            Image(systemName: game.isFavorite ? "heart.fill" : "heart")
+            Image(systemName: isFavourite ? "heart.fill" : "heart")
                 .font(.title3)
-                .foregroundStyle(game.isFavorite ? .red : .white)
+                .foregroundStyle(isFavourite ? .red : .white)
                 .padding(10)
                 .background(.ultraThinMaterial, in: Circle())
         }

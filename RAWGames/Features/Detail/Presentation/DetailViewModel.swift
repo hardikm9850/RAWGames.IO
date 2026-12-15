@@ -12,19 +12,19 @@ import Foundation
 class DetailViewModel  {
     
     private let fetchGameDetailUseCase: FetchGameDetailUseCase
-    private let updateFavouriteGameUseCase: UpdateFavouriteGameUseCase
     var state: ViewState<GameDetail> = .idle
     let gameId : Int
     private var isTogglingFavourite = false
+    private var favoriteStore: FavouritesStore
     
     init(
+        favoriteStore: FavouritesStore,
         fetchGameDetailUseCase: FetchGameDetailUseCase,
-        updateFavoruiteUseCase: UpdateFavouriteGameUseCase,
         gameId: Int
     ) {
+        self.favoriteStore = favoriteStore
         self.gameId = gameId
         self.fetchGameDetailUseCase = fetchGameDetailUseCase
-        self.updateFavouriteGameUseCase = updateFavoruiteUseCase
     }
     
     func loadGameDetail() async {
@@ -55,21 +55,15 @@ class DetailViewModel  {
     }
     
     private func toggleFavourite() async {
+        
         guard !isTogglingFavourite, case let .loaded(current) = state else { return }
         
         isTogglingFavourite = true
         defer { isTogglingFavourite = false }
         
+        await favoriteStore.toggle(id: current.id)
+        let newValue = favoriteStore.isFavourite(current.id)
         
-        let newValue = !current.isFavourite
         state = .loaded(current.copy(isFavourite: newValue))
-        
-        do {
-            let confirmed = try await updateFavouriteGameUseCase.execute(id: current.id)
-            state = .loaded(current.copy(isFavourite: confirmed))
-        } catch {
-            state = .loaded(current)
-            print("Error occurred while favoriting the game \(gameId) \(error.localizedDescription)")
-        }
     }
 }

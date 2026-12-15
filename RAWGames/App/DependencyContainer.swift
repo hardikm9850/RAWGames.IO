@@ -46,6 +46,8 @@ public final class DependencyContainer {
     let favouritesViewModel: FavouritesViewModel
     let notesViewModel: NotesViewModel
     
+    // MARK: - Store
+    let favouritesStore: FavouritesStore
     
     private init() {
         print("Container")
@@ -83,20 +85,25 @@ public final class DependencyContainer {
         fetchFavouritesUseCase = FetchFavouritesUseCase(favouritesRepository: favouritesRepository)
         clearCachedGamesUseCase = ClearCachedGamesUseCase(repository: gamesRepository)
         
+        favouritesStore = FavouritesStore(repository: favouritesRepository)
+        
         self.gamesListViewModel = GamesListViewModel(
+            favouritesStore: favouritesStore,
             fetchGamesUseCase: fetchGamesUseCase,
             searchGamesUseCase: searchGamesUseCase,
-            updateFavouriteGameUseCase: updateFavouriteUseCase,
-            
-            fetchFavouritesUseCase: fetchFavouritesUseCase,
             clearCachedGamesUseCase : clearCachedGamesUseCase
         )
-        self.favouritesViewModel = FavouritesViewModel(apiService: gamesApiService, favouritesRepository: favouritesRepository)
+        self.favouritesViewModel = FavouritesViewModel(
+            favoriteStore: favouritesStore,
+            apiService: gamesApiService, favouritesRepository: favouritesRepository)
         self.notesViewModel = NotesViewModel(repository: gameNoteRepository)
+        
     }
     
     func makeDetailViewModel(gameId: Int) -> DetailViewModel {
         print("container : make detail viewmodel")
-        return DetailViewModel(fetchGameDetailUseCase: fetchGameDetailUseCase, updateFavoruiteUseCase: updateFavouriteUseCase, gameId: gameId)
+        return DetailViewModel(favoriteStore: favouritesStore,
+                               fetchGameDetailUseCase: fetchGameDetailUseCase,
+                               gameId: gameId)
     }
 }

@@ -17,59 +17,40 @@ final class FavouritesViewModel {
     
     
     // Add these to GamesListViewModel
-    var favouriteIDs: Set<Int> = []
+    //var favouriteIDs: Set<Int> = []
     private let favouritesRepository: FavouritesRepository
     private let apiService: GamesAPIService
+    private let favoriteStore: FavouritesStore
     
     // Update init
-    init(apiService: GamesAPIService,
+    init(
+        favoriteStore: FavouritesStore,
+        apiService: GamesAPIService,
          favouritesRepository: FavouritesRepository) {
-        self.apiService = apiService
-        self.favouritesRepository = favouritesRepository
+             self.favoriteStore = favoriteStore
+            self.apiService = apiService
+            self.favouritesRepository = favouritesRepository
     }
     
     func toggleFavourite(_ game: Game) async {
-        do {
-            let isCurrentlyFav = try await favouritesRepository.isFavourite(id: game.id)
-            if isCurrentlyFav {
-                try await favouritesRepository.removeFavourite(id: game.id)
-                favouriteIDs.remove(game.id)
-            } else {
-                try await favouritesRepository.addFavourite(id: game.id)
-                favouriteIDs.insert(game.id)
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+        await favoriteStore.toggle(id: game.id)
     }
     
-    func loadFavouriteIDs() async {
-        do {
-            let favourites = try await favouritesRepository.fetchFavourites()
-            favouriteIDs = Set(favourites.map(\.id))
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
     
     func loadFavourites() async {
         do {
             favourites = try await favouritesRepository.fetchFavourites()
-            favouriteIDs = Set(favourites.map(\.id))
+            await favoriteStore.load()
+            
         } catch {
             errorMessage = error.localizedDescription
         }
     }
     
     func remove(_ game: Game) async {
-        do {
-            try await favouritesRepository.removeFavourite(id: game.id)
-            favourites.removeAll { $0.id == game.id }
-            favouriteIDs.remove(game.id)
-        } catch {
-            errorMessage = error.localizedDescription
-            // On failure, reload from source of truth
-            await loadFavourites()
-        }
+        await favoriteStore.remove(id: game.id)
+        favourites.removeAll { $0.id == game.id }
     }
+    
+    func isFavourite(_ id: Int) -> Bool { favoriteStore.isFavourite(id) }
 }
