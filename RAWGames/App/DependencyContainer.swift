@@ -37,9 +37,7 @@ public final class DependencyContainer {
     private let fetchGamesUseCase: FetchGamesUseCase
     private let searchGamesUseCase: SearchGamesUseCase
     private let fetchGameDetailUseCase : FetchGameDetailUseCase
-    private let updateFavouriteUseCase : UpdateFavouriteGameUseCase
     private let clearCachedGamesUseCase: ClearCachedGamesUseCase
-    private let fetchFavouritesUseCase: FetchFavouritesUseCase
     
     // MARK: - ViewModel
     let gamesListViewModel: GamesListViewModel
@@ -81,8 +79,6 @@ public final class DependencyContainer {
         fetchGamesUseCase = FetchGamesUseCase(repository: gamesRepository)
         searchGamesUseCase = SearchGamesUseCase(repository: gamesRepository)
         fetchGameDetailUseCase = FetchGameDetailUseCase(gameDetailRepository: gameDetailRepository, favouritesRepository: favouritesRepository)
-        updateFavouriteUseCase = UpdateFavouriteGameUseCase(repository:  favouritesRepository)
-        fetchFavouritesUseCase = FetchFavouritesUseCase(favouritesRepository: favouritesRepository)
         clearCachedGamesUseCase = ClearCachedGamesUseCase(repository: gamesRepository)
         
         favouritesStore = FavouritesStore(repository: favouritesRepository)
