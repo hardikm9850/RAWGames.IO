@@ -37,26 +37,15 @@ struct GamesListView: View {
     }
     
     var body: some View {
+        
         NavigationStack {
             contentView
                 .navigationTitle("Games")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            Picker(
-                                "Sort by",
-                                selection: Binding(
-                                    get: { viewModel.sortOption },
-                                    set: { viewModel.setSort(option: $0) }
-                                )
-                            ) {
-                                ForEach(SortOption.allCases) { option in
-                                    Text(option.title).tag(option)
-                                }
-                            }
-                        } label: {
-                            Image(systemName: "arrow.up.arrow.down")
-                        }
+                        SortPicker(selection: viewModel.sortOption, onSelect: { selection in
+                            viewModel.setSort(option: selection)
+                        })
                     }
                 }
                 .navigationDestination(item: $viewModel.route) { route in

@@ -9,7 +9,7 @@
 import SwiftUI
 
 struct FavouritesView: View {
-    @State var viewModel: FavouritesViewModel
+    var viewModel: FavouritesViewModel
     
     var body: some View {
         NavigationStack {
