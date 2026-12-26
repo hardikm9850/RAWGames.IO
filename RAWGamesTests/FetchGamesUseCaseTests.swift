@@ -55,25 +55,3 @@ struct FetchGamesUseCaseTests {
         #expect(result.map(\.id) == expectedIds)
     }
 }
-
-struct FakeGamesRepository: GamesRepository {
-    func fetchGames(page: Int) async throws -> [RAWGames.Game] {
-        return games
-    }
-    
-    func searchGames(query: String) async throws -> [RAWGames.Game] {
-        return []
-    }
-    
-    func clearCache() async throws {
-        ()
-    }
-    
-    let games: [Game]
-    // fetchGames returns games; the other two are stubs
-}
-
-
-func makeGame(id: Int = 1, name: String = "Game", rating: Double = 0, released: String? = nil) -> Game {
-    return Game(id: id, name: name, backgroundImage: nil, rating: rating, released: released)
-}
