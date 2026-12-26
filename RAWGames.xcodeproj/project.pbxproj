@@ -11,9 +11,20 @@
 		569F05552F7D6DAA00A89866 /* Config.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 569F05542F7D6DAA00A89866 /* Config.xcconfig */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		56E9A31C30DF8DAC00D2052B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5625209B2F7BCC84002DA520 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 562520A22F7BCC84002DA520;
+			remoteInfo = RAWGames;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		562520A32F7BCC84002DA520 /* RAWGames.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RAWGames.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		569F05542F7D6DAA00A89866 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Config.xcconfig; path = RAWGames/Config/Config.xcconfig; sourceTree = "<group>"; };
+		56E9A31830DF8DAC00D2052B /* RAWGamesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RAWGamesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -35,6 +46,11 @@
 			path = RAWGames;
 			sourceTree = "<group>";
 		};
+		56E9A31930DF8DAC00D2052B /* RAWGamesTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RAWGamesTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -43,6 +59,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				560FFF1E2F7F7FB400D3044D /* NukeUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		56E9A31530DF8DAC00D2052B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -61,6 +84,7 @@
 			children = (
 				569F05542F7D6DAA00A89866 /* Config.xcconfig */,
 				562520A52F7BCC84002DA520 /* RAWGames */,
+				56E9A31930DF8DAC00D2052B /* RAWGamesTests */,
 				560FFF1C2F7F7FB400D3044D /* Frameworks */,
 				562520A42F7BCC84002DA520 /* Products */,
 			);
@@ -70,6 +94,7 @@
 			isa = PBXGroup;
 			children = (
 				562520A32F7BCC84002DA520 /* RAWGames.app */,
+				56E9A31830DF8DAC00D2052B /* RAWGamesTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -100,6 +125,29 @@
 			productReference = 562520A32F7BCC84002DA520 /* RAWGames.app */;
 			productType = "com.apple.product-type.application";
 		};
+		56E9A31730DF8DAC00D2052B /* RAWGamesTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56E9A31E30DF8DAC00D2052B /* Build configuration list for PBXNativeTarget "RAWGamesTests" */;
+			buildPhases = (
+				56E9A31430DF8DAC00D2052B /* Sources */,
+				56E9A31530DF8DAC00D2052B /* Frameworks */,
+				56E9A31630DF8DAC00D2052B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				56E9A31D30DF8DAC00D2052B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				56E9A31930DF8DAC00D2052B /* RAWGamesTests */,
+			);
+			name = RAWGamesTests;
+			packageProductDependencies = (
+			);
+			productName = RAWGamesTests;
+			productReference = 56E9A31830DF8DAC00D2052B /* RAWGamesTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -112,6 +160,10 @@
 				TargetAttributes = {
 					562520A22F7BCC84002DA520 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					56E9A31730DF8DAC00D2052B = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 562520A22F7BCC84002DA520;
 					};
 				};
 			};
@@ -133,6 +185,7 @@
 			projectRoot = "";
 			targets = (
 				562520A22F7BCC84002DA520 /* RAWGames */,
+				56E9A31730DF8DAC00D2052B /* RAWGamesTests */,
 			);
 		};
 /* End PBXProject section */
@@ -146,6 +199,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		56E9A31630DF8DAC00D2052B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -156,7 +216,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		56E9A31430DF8DAC00D2052B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		56E9A31D30DF8DAC00D2052B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 562520A22F7BCC84002DA520 /* RAWGames */;
+			targetProxy = 56E9A31C30DF8DAC00D2052B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		562520AC2F7BCC85002DA520 /* Debug */ = {
@@ -345,6 +420,46 @@
 			};
 			name = Release;
 		};
+		56E9A31F30DF8DAC00D2052B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = hardik9850.RAWGamesTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RAWGames.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RAWGames";
+			};
+			name = Debug;
+		};
+		56E9A32030DF8DAC00D2052B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = hardik9850.RAWGamesTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RAWGames.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RAWGames";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -362,6 +477,15 @@
 			buildConfigurations = (
 				562520AF2F7BCC85002DA520 /* Debug */,
 				562520B02F7BCC85002DA520 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		56E9A31E30DF8DAC00D2052B /* Build configuration list for PBXNativeTarget "RAWGamesTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				56E9A31F30DF8DAC00D2052B /* Debug */,
+				56E9A32030DF8DAC00D2052B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
