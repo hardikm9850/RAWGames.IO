@@ -10,9 +10,13 @@ import Foundation
 class FakeGamesRepository: GamesRepository,  @unchecked Sendable {
     let games: [Game]
     private(set) var searchedQueries: [String] = []
+    var errorToThrow: Error?
+    private(set) var clearCacheCallCount = 0
+    
     init(games: [Game] = []) { self.games = games }
     
     func fetchGames(page: Int) async throws -> [RAWGames.Game] {
+        if let errorToThrow { throw errorToThrow }
         return games
     }
     
@@ -22,7 +26,7 @@ class FakeGamesRepository: GamesRepository,  @unchecked Sendable {
     }
     
     func clearCache() async throws {
-        ()
+        clearCacheCallCount += 1
     }
     
     

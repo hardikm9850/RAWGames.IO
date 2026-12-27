@@ -29,20 +29,23 @@ final class GamesListViewModel {
     private static let sortKey = "sortOption"
     private var searchTask: Task<Void, Never>?
     private let favouritesStore: FavouritesStore
+    private let defaults: UserDefaults
     var sortOption: SortOption = .ratings
     
     
     init(
         favouritesStore: FavouritesStore,
         fetchGamesUseCase: FetchGamesUseCase,
-         searchGamesUseCase: SearchGamesUseCase,
-         clearCachedGamesUseCase : ClearCachedGamesUseCase
+        searchGamesUseCase: SearchGamesUseCase,
+        clearCachedGamesUseCase : ClearCachedGamesUseCase,
+        defaults: UserDefaults = .standard
     ) {
         self.favouritesStore = favouritesStore
         self.fetchGamesUseCase = fetchGamesUseCase
         self.searchGamesUseCase = searchGamesUseCase
         self.clearCachedGamesUseCase = clearCachedGamesUseCase
-        let saved = UserDefaults.standard.string(forKey: Self.sortKey)
+        self.defaults = defaults
+        let saved = defaults.string(forKey: Self.sortKey)
         
         if let saved = saved, let option = SortOption(rawValue: saved) {
             sortOption = option
@@ -162,7 +165,7 @@ final class GamesListViewModel {
     func setSort(option: SortOption) {
         guard option != sortOption else { return }
         sortOption = option
-        UserDefaults.standard.set(option.rawValue, forKey: Self.sortKey)
+        defaults.set(option.rawValue, forKey: Self.sortKey)
         games = games.sorted(by: option)
     }
     
