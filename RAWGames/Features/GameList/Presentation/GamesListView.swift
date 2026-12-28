@@ -11,7 +11,7 @@ import SwiftUI
 struct GamesListView: View {
     @Bindable var viewModel: GamesListViewModel
     @Environment(DependencyContainer.self) private var container
-    
+
     
     private var contentView: some View {
         Group {
@@ -25,27 +25,38 @@ struct GamesListView: View {
     
     private var errorBinding: Binding<Bool> {
         Binding(
-            get: { viewModel.errorMessage != nil },
-            set: { if !$0 { viewModel.errorMessage = nil } }
+            get: {
+                viewModel.errorMessage != nil
+            },
+            set: {
+                if !$0 {
+                    viewModel.errorMessage = nil
+                }
+            }
         )
     }
     
     var body: some View {
+        
         NavigationStack {
             contentView
                 .navigationTitle("Games")
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        SortPicker(selection: viewModel.sortOption, onSelect: { selection in
+                            viewModel.setSort(option: selection)
+                        })
+                    }
+                }
                 .navigationDestination(item: $viewModel.route) { route in
                     DetailScreen(gameId: route.id)
                 }
                 .onSubmit(of: .search) {
                     Task { await viewModel.search() }
                 }
-                .onChange(of: viewModel.searchQuery) { _, newValue in
-                    Task {
-                        if newValue.isEmpty {
-                            await viewModel.loadGames()
-                        }
-                    }
+                .searchable(text: $viewModel.searchQuery)
+                .onChange(of: viewModel.searchQuery) {
+                    viewModel.searchQueryChanged()
                 }
         }
         .task {
@@ -62,6 +73,7 @@ struct GamesListView: View {
     private var gamesList: some View {
         List(viewModel.games) { game in
             GameHeroCard(
+                
                 game: game,
                 onToggleFavourite: {
                     Task { await viewModel.toggleFavourite(game) }
@@ -69,7 +81,8 @@ struct GamesListView: View {
                 onGameClicked: {
                     print("viewmodel notified ")
                     viewModel.onGameClicked(game)
-                }
+                },
+                isFavourite: viewModel.isFavourite(id: game.id)
             )
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
@@ -89,6 +102,7 @@ struct GameHeroCard: View {
     let game: Game
     let onToggleFavourite: () -> Void
     let onGameClicked: () -> Void
+    let isFavourite: Bool
     
     private var gameInfo: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -112,9 +126,9 @@ struct GameHeroCard: View {
         Button {
             onToggleFavourite()
         } label: {
-            Image(systemName: game.isFavorite ? "heart.fill" : "heart")
+            Image(systemName: isFavourite ? "heart.fill" : "heart")
                 .font(.title3)
-                .foregroundStyle(game.isFavorite ? .red : .white)
+                .foregroundStyle(isFavourite ? .red : .white)
                 .padding(10)
                 .background(.ultraThinMaterial, in: Circle())
         }

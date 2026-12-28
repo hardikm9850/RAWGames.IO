@@ -9,7 +9,7 @@ import SwiftUI
 import Foundation
 
 struct NotesView: View {
-    @Bindable var viewModel : NotesViewModel
+    var viewModel : NotesViewModel
     
     @State private var showAddNote = false
     

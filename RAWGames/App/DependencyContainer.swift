@@ -7,8 +7,11 @@
 
 import SwiftUI
 
-@MainActor
+// makes every property and method of DependencyContainer run on the main thread.
+// The compiler enforces this, so you can't touch the container from a background thread by accident.
+// Calling them from another actor or a background Task needs await. Swift then hops to the main thread for you.
 @Observable
+//@MainActor
 public final class DependencyContainer {
     
     static let shared = DependencyContainer()
@@ -34,16 +37,19 @@ public final class DependencyContainer {
     private let fetchGamesUseCase: FetchGamesUseCase
     private let searchGamesUseCase: SearchGamesUseCase
     private let fetchGameDetailUseCase : FetchGameDetailUseCase
-    private let updateFavouriteUseCase : UpdateFavouriteGameUseCase
     private let clearCachedGamesUseCase: ClearCachedGamesUseCase
-    private let fetchFavouritesUseCase: FetchFavouritesUseCase
     
     // MARK: - ViewModel
     let gamesListViewModel: GamesListViewModel
     let favouritesViewModel: FavouritesViewModel
     let notesViewModel: NotesViewModel
     
+    // MARK: - Store
+    let favouritesStore: FavouritesStore
+    
     private init() {
+        print("Container")
+        
         coreDataStack = CoreDataStack.shared
         httpClient = HTTPClient()
         gamesApiService = GamesAPIService(client: httpClient)
@@ -73,24 +79,27 @@ public final class DependencyContainer {
         fetchGamesUseCase = FetchGamesUseCase(repository: gamesRepository)
         searchGamesUseCase = SearchGamesUseCase(repository: gamesRepository)
         fetchGameDetailUseCase = FetchGameDetailUseCase(gameDetailRepository: gameDetailRepository, favouritesRepository: favouritesRepository)
-        updateFavouriteUseCase = UpdateFavouriteGameUseCase(repository:  favouritesRepository)
-        fetchFavouritesUseCase = FetchFavouritesUseCase(favouritesRepository: favouritesRepository)
         clearCachedGamesUseCase = ClearCachedGamesUseCase(repository: gamesRepository)
         
+        favouritesStore = FavouritesStore(repository: favouritesRepository)
+        
         self.gamesListViewModel = GamesListViewModel(
+            favouritesStore: favouritesStore,
             fetchGamesUseCase: fetchGamesUseCase,
             searchGamesUseCase: searchGamesUseCase,
-            updateFavouriteGameUseCase: updateFavouriteUseCase,
-            
-            fetchFavouritesUseCase: fetchFavouritesUseCase,
             clearCachedGamesUseCase : clearCachedGamesUseCase
         )
-        self.favouritesViewModel = FavouritesViewModel(apiService: gamesApiService, favouritesRepository: favouritesRepository)
+        self.favouritesViewModel = FavouritesViewModel(
+            favoriteStore: favouritesStore,
+            apiService: gamesApiService, favouritesRepository: favouritesRepository)
         self.notesViewModel = NotesViewModel(repository: gameNoteRepository)
+        
     }
     
     func makeDetailViewModel(gameId: Int) -> DetailViewModel {
         print("container : make detail viewmodel")
-        return DetailViewModel(fetchGameDetailUseCase: fetchGameDetailUseCase, updateFavoruiteUseCase: updateFavouriteUseCase, gameId: gameId)
+        return DetailViewModel(favoriteStore: favouritesStore,
+                               fetchGameDetailUseCase: fetchGameDetailUseCase,
+                               gameId: gameId)
     }
 }

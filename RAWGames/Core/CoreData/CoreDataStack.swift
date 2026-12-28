@@ -9,6 +9,13 @@
 import CoreData
 
 // Infrestructure Layer [Handles container, contexts, threading helpers]
+/*
+ NSPersistentContainer
+  ├── NSManagedObjectModel          (the schema, from .xcdatamodeld)
+  ├── NSPersistentStoreCoordinator  (talks to SQLite)
+  └── NSManagedObjectContext(s)     (scratchpads you work in)
+
+ */
 final class CoreDataStack {
     static let shared = CoreDataStack()
     
@@ -22,7 +29,7 @@ final class CoreDataStack {
     
     private init() {
         container = NSPersistentContainer(name: "RAWGModel") // Initialize the database
-        container.viewContext.automaticallyMergesChangesFromParent = true
+        container.viewContext.automaticallyMergesChangesFromParent = true // pulls other contexts' saves into the viewContext.
         container.loadPersistentStores { _, error in
             if let error {
                 // In production you'd handle this gracefully

@@ -18,75 +18,119 @@ final class GamesListViewModel {
     var errorMessage: String?
     var searchQuery = ""
     var isSearching = false
-    var favouriteIDs: Set<Int> = []
+    //var favouriteIDs: Set<Int> = []
     var route: Route?
     var hasLoadedInitialGames = false
     
     // MARK: - Dependencies — use cases, not services
     private let fetchGamesUseCase: FetchGamesUseCase
     private let searchGamesUseCase: SearchGamesUseCase
-    private let updateFavouriteGameUseCase: UpdateFavouriteGameUseCase
-    private let fetchFavouritesUseCase: FetchFavouritesUseCase
     private let clearCachedGamesUseCase: ClearCachedGamesUseCase
+    private static let sortKey = "sortOption"
+    private var searchTask: Task<Void, Never>?
+    private let favouritesStore: FavouritesStore
+    private let defaults: UserDefaults
+    var sortOption: SortOption = .ratings
     
-    init(fetchGamesUseCase: FetchGamesUseCase,
-         searchGamesUseCase: SearchGamesUseCase,
-         updateFavouriteGameUseCase: UpdateFavouriteGameUseCase,
-         fetchFavouritesUseCase: FetchFavouritesUseCase,
-         clearCachedGamesUseCase : ClearCachedGamesUseCase
+    
+    init(
+        favouritesStore: FavouritesStore,
+        fetchGamesUseCase: FetchGamesUseCase,
+        searchGamesUseCase: SearchGamesUseCase,
+        clearCachedGamesUseCase : ClearCachedGamesUseCase,
+        defaults: UserDefaults = .standard
     ) {
-        
+        self.favouritesStore = favouritesStore
         self.fetchGamesUseCase = fetchGamesUseCase
         self.searchGamesUseCase = searchGamesUseCase
-        self.updateFavouriteGameUseCase = updateFavouriteGameUseCase
-        self.fetchFavouritesUseCase = fetchFavouritesUseCase
         self.clearCachedGamesUseCase = clearCachedGamesUseCase
+        self.defaults = defaults
+        let saved = defaults.string(forKey: Self.sortKey)
+        
+        if let saved = saved, let option = SortOption(rawValue: saved) {
+            sortOption = option
+        } else {
+            sortOption = .ratings
+        }
     }
     
     func loadGames() async {
-        guard !isLoading else { return }
         
+        
+        guard !isLoading else { return }
+        await favouritesStore.load()
         isLoading = true
         errorMessage = nil
-        
+        defer {
+            isLoading = false
+        }
+
         do {
-            async let games = fetchGamesUseCase.execute()
-            async let favourites = fetchFavouritesUseCase.execute()
+            async let games = fetchGamesUseCase.execute(sort: sortOption)
             
-            let (fetchedGames, fetchedFavourites) = try await (games, favourites)
-            self.favouriteIDs = Set(
-                fetchedFavourites.map { fav in
-                    fav.id
-                }
-            )
-            
+            let fetchedGames = try await games
+            let favouriteIDs = favouritesStore.ids
             self.games = fetchedGames.map { game in
                 var updatedGame = game
                 updatedGame.isFavorite = favouriteIDs.contains(game.id)
                 return updatedGame
             }
             hasLoadedInitialGames = true
-        } catch {
+        }
+        catch {
             errorMessage = error.localizedDescription
             
-            print("error occurred while retrieving games \(errorMessage)")
+            print("error occurred while retrieving games \(errorMessage ?? "no error")")
         }
         
-        isLoading = false
     }
     
+    func searchQueryChanged() {
+        let previous = searchTask
+        previous?.cancel()
+
+        let trimmed = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty || trimmed.count >= 2 else {
+            searchTask = nil
+            return
+        }
+
+        searchTask = Task {
+            await previous?.value
+            guard !Task.isCancelled else { return }
+
+            if trimmed.isEmpty {
+                await loadGames()
+                return
+            }
+
+            do {
+                try await Task.sleep(for: .milliseconds(300))
+                await search()
+            } catch {}
+        }
+        
+        
+    }
+
     func search() async {
         errorMessage = nil
         isSearching = true
         isLoading = true
-        
+        defer {
+            isLoading = false
+            isSearching = false
+        }
+
         do {
-            games = try await searchGamesUseCase.execute(query: searchQuery)
+            let results = try await searchGamesUseCase.execute(query: searchQuery, sort: sortOption)
+            try Task.checkCancellation()
+            games = results
+        } catch is CancellationError {
+        } catch let error as URLError where error.code == .cancelled {
         } catch {
             errorMessage = error.localizedDescription
         }
-        isLoading = false
-        isSearching = false
     }
     
     func refresh() async {
@@ -96,40 +140,36 @@ final class GamesListViewModel {
     
     // MARK: - Favourites
     func loadFavouriteIDs() async {
-        do {
-            favouriteIDs = Set(try await fetchFavouritesUseCase.execute().map(\.id))
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+        await favouritesStore.load()
     }
     
     func toggleFavourite(_ game: Game) async {
         errorMessage = nil
         
-        do {
-            let isFavourite = try await updateFavouriteGameUseCase.execute(id: game.id)
-            
-            if isFavourite {
-                favouriteIDs.insert(game.id)
-            } else {
-                favouriteIDs.remove(game.id)
-            }
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+        await favouritesStore.toggle(id: game.id)
         updateGameFavouriteState(game.id)
     }
     
+    
     private func updateGameFavouriteState(_ gameID: Int) {
-        games = games.map { game in
-            var updatedGame = game
-            updatedGame.isFavorite = favouriteIDs.contains(game.id)
-            return updatedGame
+        for index in games.indices where games[index].id == gameID {
+            games[index].isFavorite = favouritesStore.isFavourite(gameID)
         }
     }
     
     func onGameClicked(_ game: Game) {
         print("viewmodel updates the state")
         route = .detail(game.id)
+    }
+    
+    func setSort(option: SortOption) {
+        guard option != sortOption else { return }
+        sortOption = option
+        defaults.set(option.rawValue, forKey: Self.sortKey)
+        games = games.sorted(by: option)
+    }
+    
+    func isFavourite(id: Int) -> Bool {
+        favouritesStore.isFavourite(id)
     }
 }

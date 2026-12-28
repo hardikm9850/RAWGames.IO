@@ -16,7 +16,7 @@ import CoreData
 
 
 // Data Layer [Handles queuries, caching logic, expiry logic]
-actor GamesCacheService { // actor is a swift task
+actor GamesCacheService : GamesLocalCache { // actor is a swift task
     
     private let context: NSManagedObjectContext // Belongs to core data, not a thread safe
     private let cacheMaxAge: TimeInterval = 300 // Valid time of 5 minutes
@@ -43,7 +43,7 @@ actor GamesCacheService { // actor is a swift task
     
     
     func saveGames(_ games: [Game]) async throws {
-        try await context.perform {
+        try await context.perform { // runs its block on the Core Data context's private serial queue, not on the main thread.
             
             let deleteRequest = NSFetchRequest<NSFetchRequestResult>(entityName: "CachedGame")
             let batchDelete = NSBatchDeleteRequest(fetchRequest: deleteRequest)
@@ -97,8 +97,9 @@ actor GamesCacheService { // actor is a swift task
     
     func fetchCachedGames() async throws -> [Game]? {
         
+        
         try await context.perform {
-            
+        
             let request = CachedGame.fetchRequest()
             
             let cutoff = Date().addingTimeInterval(-self.cacheMaxAge)

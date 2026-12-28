@@ -9,7 +9,7 @@
 import SwiftUI
 
 struct FavouritesView: View {
-    @State var viewModel: FavouritesViewModel
+    var viewModel: FavouritesViewModel
     
     var body: some View {
         NavigationStack {
@@ -32,7 +32,7 @@ struct FavouritesView: View {
         List {
             ForEach(viewModel.favourites) { game in
                 GameRowView(game: game,
-                            isFavourite: viewModel.favouriteIDs.contains(game.id),
+                            isFavourite: viewModel.isFavourite(game.id),
                             onToggleFavourite: {
                     Task {
                         await viewModel.toggleFavourite(game)
