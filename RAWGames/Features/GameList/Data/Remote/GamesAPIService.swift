@@ -8,7 +8,7 @@
 
 import Foundation
 
-struct GamesAPIService: Sendable {
+struct GamesAPIService: GamesRemoteDataSource, Sendable {
     private let client: HTTPClient
 
     init(client: HTTPClient = HTTPClient()) {
@@ -24,15 +24,10 @@ struct GamesAPIService: Sendable {
         guard let url = GameRoute.games(page: page).url else {
             throw NetworkError.invalidURL
         }
-        do {
-            let response: GamesResponseDTO = try await client.get(url: url)
-            return response.results.map { game in
-                game.toDomain()
-            }
-        } catch {
-            print("Error while getting games \(error.localizedDescription)")
+        let response: GamesResponseDTO = try await client.get(url: url)
+        return response.results.map { game in
+            game.toDomain()
         }
-        return []
     }
 
     func fetchDetail(id: Int) async throws -> GameDetail {

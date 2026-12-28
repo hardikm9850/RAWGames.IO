@@ -16,7 +16,7 @@ import CoreData
 
 
 // Data Layer [Handles queuries, caching logic, expiry logic]
-actor GamesCacheService { // actor is a swift task
+actor GamesCacheService : GamesLocalCache { // actor is a swift task
     
     private let context: NSManagedObjectContext // Belongs to core data, not a thread safe
     private let cacheMaxAge: TimeInterval = 300 // Valid time of 5 minutes
